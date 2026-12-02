@@ -64,9 +64,29 @@ HTTPS/mTLS backend can be plugged in later without changing the production logic
 
 &#x20; local mocks/simulators. Mark all draft protocols clearly in docs.
 
-\- Target MCU today is STM32F103RBT6 (no TrustZone/TPM): secure features are simulated
+\- The tool must support general STM32 MCUs through device profiles (JSON per MCU/family),
 
-&#x20; by a device simulator following the protocol spec.
+&#x20; never hard-coded F103 constants. F103RBT6 stays as one supported profile (no regression).
+
+\- The real target is a TrustZone STM32 (Cortex-M33). Profiles declare: DBGMCU device ID,
+
+&#x20; flash/RAM layout, page/sector size, TrustZone support, secure/non-secure flash regions,
+
+&#x20; option bytes (TZEN, RDP, secure boot address, watermarks), GPIO register layout, SWD settings.
+
+\- Multi-image programming (bootloader + secure + non-secure) is a first-class feature.
+
+\- Option-byte or RDP changes (TZEN, RDP regression) are destructive: never done implicitly;
+
+&#x20; require explicit config flag + operator confirmation + audit entry.
+
+\- Device-side secure firmware/TPM are still simulated until real firmware exists.
+
+\- The tool fetches firmware DIRECTLY from GitHub (no backend). Trust comes from an Ed25519-signed
+
+&#x20; release catalog/manifest verified against a public key stored in the tool, not from GitHub
+
+&#x20; itself. Use a read-only fine-grained token or deploy key from env/keyring, never in code or logs.
 
 \- Add pytest tests for each new module (mock hardware, mock serial, mock GitHub).
 
