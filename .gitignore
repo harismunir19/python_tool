@@ -1,0 +1,24 @@
+﻿# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environments
+.venv/
+venv/
+
+# Runtime downloads and cloned repositories
+downloads/
+workspace/
+
+# Logs
+logs/
+*.log
+
+# Generated build output
+build/
+deployment_packages/
+
+# Temporary files
+*.tmp
+*.bak
