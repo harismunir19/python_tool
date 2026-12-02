@@ -1,0 +1,34 @@
+{
+    "schema_version": 1,
+    "firmware_id": "stm32f103rbt6-fw2-led",
+    "name": "STM32F103RBT6 FW2 LED Firmware",
+    "version": "1.0.1",
+    "target": {
+        "mcu": "STM32F103RBT6",
+        "architecture": "ARM Cortex-M3"
+    },
+    "build": {
+        "tool": "STM32CubeIDE",
+        "project_path": ".",
+        "configuration": "Debug",
+        "linker_script": "STM32F103RBTX_FLASH.ld"
+    },
+    "firmware": {
+        "file": "artifacts/FW2_LED.bin",
+        "format": "bin",
+        "sha256": "1FCF591342031B0ADB079B362D89120332B80C60CD17CBED3DD6FF35015A9A06"
+    },
+    "flash": {
+        "slot": "FW2",
+        "start_address": "0x08012400",
+        "end_address_exclusive": "0x08020000",
+        "maximum_size": 56320
+    },
+    "bootloader": {
+        "protocol": "STM32_UART_V1",
+        "command": "V",
+        "baudrate": 115200,
+        "chunk_size": 128,
+        "crc": "CRC32"
+    }
+}

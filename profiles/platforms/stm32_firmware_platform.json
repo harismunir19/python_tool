@@ -1,0 +1,52 @@
+
+{
+    "policy_version": 1,
+    "platform_name": "STM32 Firmware Platform",
+    "target_mcu": "STM32F103RBT6",
+
+    "flash_layout": {
+        "base_address": "0x08000000",
+        "end_address_exclusive": "0x08020000"
+    },
+
+    "allowed_regions": [
+        {
+            "name": "bootloader",
+            "start_address": "0x08000000",
+            "end_address_exclusive": "0x08003C00",
+            "description": "Bootloader firmware region"
+        },
+        {
+            "name": "application-a-header",
+            "start_address": "0x08004000",
+            "end_address_exclusive": "0x08004400",
+            "description": "Application A bootloader metadata page"
+        },
+        {
+            "name": "application-a",
+            "start_address": "0x08004400",
+            "end_address_exclusive": "0x08012000",
+            "description": "Application A firmware region"
+        },
+        {
+            "name": "application-b-header",
+            "start_address": "0x08012000",
+            "end_address_exclusive": "0x08012400",
+            "description": "Application B bootloader metadata page"
+        },
+        {
+            "name": "application-b",
+            "start_address": "0x08012400",
+            "end_address_exclusive": "0x08020000",
+            "description": "Application B firmware region"
+        }
+    ],
+
+    "reserved_regions": [
+        {
+            "name": "reserved-bootloader-gap",
+            "start_address": "0x08003C00",
+            "end_address_exclusive": "0x08004000"
+        }
+    ]
+}

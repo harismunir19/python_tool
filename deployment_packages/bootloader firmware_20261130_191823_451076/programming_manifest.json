@@ -1,0 +1,79 @@
+{
+    "schema_version": 1,
+    "artifact_type": "stm32_flash_programming_plan",
+    "created_at_utc": "2026-11-30T14:18:24.049192+00:00",
+    "firmware": "STM32_SWDBootloader.elf",
+    "destination": "bootloader",
+    "page_size_bytes": 1024,
+    "programming_unit_bytes": 2,
+    "total_pages": 6,
+    "total_program_bytes": 6144,
+    "total_firmware_bytes": 5232,
+    "total_preserved_bytes": 912,
+    "erase_strategy": "individual_pages_only",
+    "mass_erase_allowed": false,
+    "hardware_execution_enabled": false,
+    "hardware_operation_performed": false,
+    "pages": [
+        {
+            "page_number": 0,
+            "filename": "page_000.bin",
+            "start_address": "0x08000000",
+            "end_address_exclusive": "0x08000400",
+            "size_bytes": 1024,
+            "firmware_bytes": 1024,
+            "preserved_bytes": 0,
+            "sha256": "4ffecc21ca3a36fb3242a5040830fce6d1b44094a24f431420da74c7b6b45681"
+        },
+        {
+            "page_number": 1,
+            "filename": "page_001.bin",
+            "start_address": "0x08000400",
+            "end_address_exclusive": "0x08000800",
+            "size_bytes": 1024,
+            "firmware_bytes": 1024,
+            "preserved_bytes": 0,
+            "sha256": "510b095bf2c27a5a8f3c833d29e3f93044e81de8aa28a801340d391ad524836e"
+        },
+        {
+            "page_number": 2,
+            "filename": "page_002.bin",
+            "start_address": "0x08000800",
+            "end_address_exclusive": "0x08000C00",
+            "size_bytes": 1024,
+            "firmware_bytes": 1024,
+            "preserved_bytes": 0,
+            "sha256": "af12b8f653d5180551b01ec4af91e2f1a6b54b542626bb0f2b30ae3b7fe360e4"
+        },
+        {
+            "page_number": 3,
+            "filename": "page_003.bin",
+            "start_address": "0x08000C00",
+            "end_address_exclusive": "0x08001000",
+            "size_bytes": 1024,
+            "firmware_bytes": 1024,
+            "preserved_bytes": 0,
+            "sha256": "277dc932e66536d4f6b7e5680af615b3e66e4569053623f1c5733bb61cad713d"
+        },
+        {
+            "page_number": 4,
+            "filename": "page_004.bin",
+            "start_address": "0x08001000",
+            "end_address_exclusive": "0x08001400",
+            "size_bytes": 1024,
+            "firmware_bytes": 1024,
+            "preserved_bytes": 0,
+            "sha256": "a7f9821f0986c15036a6c257e49d4f68525b164c7b4e62ac62ac9547b4632b7e"
+        },
+        {
+            "page_number": 5,
+            "filename": "page_005.bin",
+            "start_address": "0x08001400",
+            "end_address_exclusive": "0x08001800",
+            "size_bytes": 1024,
+            "firmware_bytes": 112,
+            "preserved_bytes": 912,
+            "sha256": "e39558a4ed9b4f0bc98656b96af6aa248f15a6f05ba21b147d338ae83f6d2cf1"
+        }
+    ]
+}

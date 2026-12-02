@@ -1,0 +1,323 @@
+STM32 FIRMWARE MANAGER
+CURRENT PROJECT GUIDE
+Status reviewed: 2026-12-02
+
+
+1. PURPOSE AND CURRENT SCOPE
+
+This is a Windows desktop firmware tool built with Python and PySide6. It
+provides separate UART and ST-LINK workflows, GitHub firmware retrieval,
+device identification, firmware validation, and firmware programming.
+
+The current installation is configured for STM32F103RBT6 projects. It is
+not yet a universal programmer for every STM32 family. Device support is
+controlled by device profiles and memory policies; the repository currently
+contains one STM32 profile and one matching Flash policy.
+
+The application entry point is gui_main.py. It opens the GUI, configures
+logging, and writes the application log to:
+
+    logs/firmware_manager.log
+
+main.py is a separate command-line utility that scans GitHub repositories
+for STM32CubeIDE projects and validates firmware.json manifests. It does
+not build or program the MCU.
+
+The sidebar pages are Overview, Connect, Firmware, Build, Flash,
+Preferences, and Activity. UART and ST-LINK setup are separate screens
+under Connect.
+
+
+2. DEVICE PROFILE AND ALLOWED FLASH MEMORY
+
+The configured profile is STM32F103RBT6:
+
+    Core:             ARM Cortex-M3
+    Physical Flash:   128 KiB, 0x08000000 through 0x08020000
+    RAM:              20 KiB
+    Flash page size:  1 KiB
+    SWD interface:    enabled
+    Default SWD rate: 4 MHz
+    Recognized ID:    0x410
+
+Device ID 0x410 identifies an STM32F101/F102/F103 medium-density family.
+It does not prove the exact package suffix. The UI therefore reports a
+family-level profile match. Confirm the MCU marking on the physical board
+before programming.
+
+The active STM32 Firmware Platform memory policy divides the 128 KiB Flash
+as follows. Address end values are exclusive:
+
+    Bootloader:
+        0x08000000 - 0x08003C00  (15 KiB)
+
+    Reserved gap:
+        0x08003C00 - 0x08004000  (1 KiB)
+
+    Application A metadata/header:
+        0x08004000 - 0x08004400  (1 KiB)
+
+    Application A firmware:
+        0x08004400 - 0x08012000  (56,320 bytes)
+
+    Application B metadata/header:
+        0x08012000 - 0x08012400  (1 KiB)
+
+    Application B firmware:
+        0x08012400 - 0x08020000  (56,320 bytes)
+
+Firmware images are checked against the selected allowed region. The
+reserved gap and other regions are protected by validation. A linker script
+that assigns an application the entire Flash range is not valid for this
+layout.
+
+
+3. CONNECTION AND HARDWARE IDENTIFICATION
+
+UART
+----
+
+The UART screen discovers COM ports and lets the user configure baud rate,
+data bits, parity, stop bits, and flow control. The default serial settings
+are 115200 baud, 8 data bits, no parity, 1 stop bit, and no flow control.
+The supported bootloader upload requires those framing settings.
+
+UART connection alone does not identify the MCU or prove that its
+bootloader is ready. Before uploading, the custom UART bootloader must
+already be running and waiting for an update command.
+
+ST-LINK
+-------
+
+The ST-LINK screen uses STM32CubeProgrammer to find probes and connect to
+the target over SWD. Programming is enabled only after a supported device
+profile and matching memory policy have been selected.
+
+The application can also read a four-bit hardware ID from PC0-PC3:
+
+    HW_ID = PC0 * 1 + PC1 * 2 + PC2 * 4 + PC3 * 8
+
+It saves the existing GPIO clock/configuration/output registers, halts a
+running core, enables GPIOC, configures PC0-PC3 as pull-down inputs, reads
+the pins, then restores the registers and resumes the core if it was
+running. The MCU UID and DBGMCU device/revision information are also read.
+The UID can be shown in the UI but is omitted from activity logs.
+
+Monitoring repeats the read at the selected interval. Stop Monitoring
+finishes the current sample and then stops; short pulses between samples
+can be missed. Reading hardware identity does not write Flash. The
+four-bit value is currently displayed as diagnostic information; it does
+not automatically choose a GitHub branch or firmware package.
+
+
+4. GITHUB FIRMWARE SOURCES
+
+Repository inspection lists branches and published releases using the
+GitHub API. The application reads GITHUB_TOKEN from the environment to
+authenticate API calls and reduce anonymous rate-limit failures. If
+GitHub returns an API error, the UI should treat that source list as
+unavailable, not as proof that the repository is empty.
+
+Release packages
+----------------
+
+The release loader looks for top-level .bin release assets. Each binary
+asset is treated as a firmware project and is matched to a firmware
+manifest in the repository. The manifest and binary are validated before
+downloaded firmware is marked ready. A release repository needs a valid
+manifest and a matching downloadable binary for this path.
+
+The supported manifest schema is version 1 and is specific to the
+configured STM32F103RBT6 platform. It describes:
+
+    - firmware ID, name, and version
+    - target MCU and architecture
+    - STM32CubeIDE project/build configuration and linker script
+    - BIN file path, format, and SHA-256
+    - FW1/FW2 slot, start/end addresses, and maximum size
+    - UART bootloader protocol, command, baud rate, chunk size, and CRC
+
+The manifest validator checks the MCU, architecture, build tool, relative
+paths, Flash slot addresses/sizes, UART protocol values, binary size, and
+SHA-256. It checks the binary hash against the manifest; this is an
+integrity check, not a cryptographic signature/authenticity check.
+
+Git branches
+------------
+
+Three branch names have fixed legacy mappings:
+
+    bootloader    -> Debug/STM32_SWDBootloader.elf -> bootloader region
+    application-a -> Debug/STM32_Application_A.elf -> Application A
+    application-b -> Debug/STM32_Application_B.elf -> Application B
+
+The branch loader clones the selected branch, checks that the cloned HEAD
+matches the commit SHA shown by GitHub, then checks for .project and
+.cproject files at the mapped project root. When both are present, it runs
+an STM32CubeIDE clean build using the Debug configuration and inspects the
+newly built ELF. It computes the ELF SHA-256 and validates its memory
+addresses against the mapped region. A build failure stops loading; the
+manager will not silently flash an older ELF instead.
+
+If neither project file is present, the manager uses the mapped,
+committed Debug ELF and clearly reports that source was not rebuilt. If
+only one project file is present, loading fails rather than falling back
+to a potentially stale ELF. The build modifies files only in the local
+branch clone under the downloads folder; it does not push build outputs
+back to GitHub and does not flash the MCU. These checks do not verify a
+signed manifest.
+
+Other branches can be inspected for STM32CubeIDE metadata. The inspector
+locates .ioc, .project, .cproject, linker scripts, firmware.json, and
+firmware.json.sig, then reports MCU/version/build information and linker
+Flash bounds. An unmapped branch is not made flashable by discovery alone.
+There is not yet a general signed-manifest branch loader or an automatic
+build-and-flash path for arbitrary branches. Only the three fixed mapped
+branch names are built automatically.
+
+For the current STM32_Firmware_Platform fixed-led branch, the inspection
+found source project files but no firmware.json, firmware.json.sig,
+trusted key store, or prebuilt ELF/BIN. Its linker script assigns the full
+0x08000000-0x08020000 Flash range, which does not match Application A or B.
+This branch is therefore not ready to load or flash.
+
+Ed25519 signatures are not currently verified. The file
+config/trusted_firmware_keys.json is the expected manager trust-store
+location reported by the inspector, but a key store and a verified
+signature workflow have not been provisioned/implemented.
+
+
+5. WHAT CAN BE PROGRAMMED
+
+UART upload
+-----------
+
+UART deployment accepts a validated BIN package for FW1 or FW2 only:
+
+    FW1 / Application A -> bootloader command "U"
+    FW2 / Application B -> bootloader command "V"
+
+Before transfer, the manager checks that the manifest and binary paths
+match, the BIN is non-empty and within the slot size, the SHA-256 still
+matches, the manifest slot/command agree, and the UART framing is the
+supported 8-N-1/no-flow-control setup.
+
+The protocol sends the selected slot command, firmware size, and CRC32.
+The bootloader receives a first pass and validates it before erasing the
+selected slot. It then receives a second pass to program Flash and returns
+a final CRC acknowledgement. It uses 128-byte chunks. A failed/interrupted
+transfer can leave the selected slot incomplete; the other slot is not
+intentionally targeted.
+
+UART deployment does not program the bootloader itself.
+
+SWD upload
+----------
+
+The explicit Flash firmware action is destructive and requires a selected
+ST-LINK, identified supported target, programmer CLI, validated downloaded
+package, and a user confirmation.
+
+Before writing, the SWD service re-inspects the image, checks it fits the
+selected policy region, checks the source file has not changed, connects
+to the target, and compares the reported device ID with the profile. For
+Application A/B it reads both existing slot headers, chooses the next
+generation, and creates the bootloader-compatible header containing slot
+ID and CRC32.
+
+It then asks STM32CubeProgrammer to write, verify, and reset the target.
+The application does not issue a mass-erase command. STM32CubeProgrammer
+may erase the Flash pages needed for the selected image. If programming is
+interrupted, Flash may be partially updated. The current SWD service
+programs one selected image/destination per operation; it is not a
+multi-image secure/non-secure updater.
+
+SWD can target a configured bootloader or Application A/B region when the
+package maps to that destination and passes profile/memory checks.
+
+Read-only SWD preparation
+-------------------------
+
+"Check update (no changes)" is a separate non-destructive path. It
+validates the image, calculates affected pages, reads existing Flash,
+prepares complete page images while preserving existing bytes, and exports
+a deployment plan/package. This preparation and the generated programmer
+command previews do not execute erase or write commands. Use the explicit
+Flash firmware action for the separate direct programming path.
+
+
+6. BUILDING FROM SOURCE
+
+The Build page is not a general local-project browser. Its release source
+rebuild workflow is limited to eligible GitHub release packages whose
+manifest meets the manager's known F103RBT6/Application A-or-B rules. It
+clones the release tag, uses STM32CubeIDE headless build, adjusts the
+linker Flash range only when it matches the expected source layout, then
+inspects the resulting ELF and validates it against the destination.
+Building does not flash the target.
+
+Separately, loading one of the three mapped Git branches automatically
+runs a clean Debug build when .project and .cproject are available. The
+new ELF is then validated and made ready for the usual explicit Flash
+action. This branch build also does not flash automatically.
+
+The arbitrary fixed-led branch is not connected to this release rebuild
+path. Its .ioc and .project/.cproject files are discovered and reported,
+but the manager does not yet build that branch. A branch with a full-chip
+linker range must not be treated as an application image for the
+bootloader's protected A/B layout.
+
+Source builds require STM32CubeIDE. The application can find it through
+STM32_CUBE_IDE or common Windows install locations. ELF inspection also
+requires arm-none-eabi-objcopy to be available on PATH.
+
+
+7. FLASHING REQUIREMENTS CHECKLIST
+
+Before UART upload:
+
+    [ ] Supported STM32F103RBT6-compatible custom bootloader is running.
+    [ ] Correct COM port is selected and connected.
+    [ ] UART is 115200, 8 data bits, no parity, 1 stop bit, no flow control.
+    [ ] A release BIN and matching valid manifest have been downloaded.
+    [ ] Manifest hash, target, slot, addresses, size, and command pass.
+    [ ] The user confirms the selected FW1 or FW2 destination.
+    [ ] Power and UART remain connected until final CRC confirmation.
+
+Before SWD flash:
+
+    [ ] STM32CubeProgrammer CLI is installed and detected.
+    [ ] The intended ST-LINK probe is selected.
+    [ ] The target is connected and identified with a supported profile.
+    [ ] Confirm the physical MCU marking; ID 0x410 is family-level.
+    [ ] Firmware file parses and all segments fit the selected region.
+    [ ] Selected image is revalidated and source hash is unchanged.
+    [ ] The user confirms the firmware, target, and destination.
+    [ ] Keep target powered; a failed write may leave partial firmware.
+
+For a future signed, manifest-driven branch workflow, the branch also needs
+a valid firmware.json, a detached signature, a trusted Ed25519 public key
+provisioned in the manager (never the private signing key), a supported
+target profile, and a manifest/linker layout that maps every image into
+allowed regions while preserving protected data. The signature verifier,
+multi-image support, and generic secure/non-secure programming are not
+currently implemented.
+
+
+8. CURRENT SUPPORT LIMITS
+
+    - Only STM32F103RBT6 has a device profile/memory policy in this tree.
+    - UART supports the configured STM32_UART_V1 FW1/FW2 bootloader path.
+    - SWD branch loading has three fixed mappings; those branches are
+      clean-built from source when CubeIDE project files are present.
+    - Unknown branches can be inspected but are not flashable.
+    - Release source builds are restricted to specific validated manifests.
+    - No Ed25519 signature verification is active.
+    - No automatic HW_ID-to-firmware selection is active.
+    - No generic bootloader + secure + non-secure multi-image workflow is
+      available. STM32F103RBT6 itself has no TrustZone secure/non-secure
+      partitioning.
+
+The safe interpretation is: discovery and metadata inspection are not the
+same as firmware validation, and a validated image is not programmed until
+the user explicitly confirms a supported UART or SWD operation.

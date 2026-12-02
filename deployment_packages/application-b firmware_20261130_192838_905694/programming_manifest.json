@@ -1,0 +1,69 @@
+{
+    "schema_version": 1,
+    "artifact_type": "stm32_flash_programming_plan",
+    "created_at_utc": "2026-11-30T14:28:39.443596+00:00",
+    "firmware": "STM32_Application_B.elf",
+    "destination": "application-b",
+    "page_size_bytes": 1024,
+    "programming_unit_bytes": 2,
+    "total_pages": 5,
+    "total_program_bytes": 5120,
+    "total_firmware_bytes": 4676,
+    "total_preserved_bytes": 444,
+    "erase_strategy": "individual_pages_only",
+    "mass_erase_allowed": false,
+    "hardware_execution_enabled": false,
+    "hardware_operation_performed": false,
+    "pages": [
+        {
+            "page_number": 73,
+            "filename": "page_073.bin",
+            "start_address": "0x08012400",
+            "end_address_exclusive": "0x08012800",
+            "size_bytes": 1024,
+            "firmware_bytes": 1024,
+            "preserved_bytes": 0,
+            "sha256": "1cec62b3823e3735971e83cbe3f520f051bbd9823123091bdbd2996c173a65a3"
+        },
+        {
+            "page_number": 74,
+            "filename": "page_074.bin",
+            "start_address": "0x08012800",
+            "end_address_exclusive": "0x08012C00",
+            "size_bytes": 1024,
+            "firmware_bytes": 1024,
+            "preserved_bytes": 0,
+            "sha256": "1e898a5b0971036da65d882d2db681e1b3c1734952ba91fddce727b53a0d42b9"
+        },
+        {
+            "page_number": 75,
+            "filename": "page_075.bin",
+            "start_address": "0x08012C00",
+            "end_address_exclusive": "0x08013000",
+            "size_bytes": 1024,
+            "firmware_bytes": 1024,
+            "preserved_bytes": 0,
+            "sha256": "3836a8ca1fafc27635a7fda75af654533854f22558b6aa4d7d4ab504fa564e7d"
+        },
+        {
+            "page_number": 76,
+            "filename": "page_076.bin",
+            "start_address": "0x08013000",
+            "end_address_exclusive": "0x08013400",
+            "size_bytes": 1024,
+            "firmware_bytes": 1024,
+            "preserved_bytes": 0,
+            "sha256": "47e6f35ae6d101e4d05fafa48663744625a0336f2cbf8d2d1d8ed17fde3f5526"
+        },
+        {
+            "page_number": 77,
+            "filename": "page_077.bin",
+            "start_address": "0x08013400",
+            "end_address_exclusive": "0x08013800",
+            "size_bytes": 1024,
+            "firmware_bytes": 580,
+            "preserved_bytes": 444,
+            "sha256": "2694553ce8192c2ea55e65d1cc15d657bdf18ded7788ff0b9d67a5f8d900f9be"
+        }
+    ]
+}

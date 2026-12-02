@@ -1,0 +1,35 @@
+
+{
+    "schema_version": 1,
+    "firmware_id": "application-b",
+    "name": "STM32 Application B",
+    "version": "1.0.0",
+    "target": {
+        "mcu": "STM32F103RBT6",
+        "architecture": "ARM Cortex-M3"
+    },
+    "build": {
+        "tool": "STM32CubeIDE",
+        "project_path": ".",
+        "configuration": "Debug",
+        "linker_script": "STM32F103RBTX_FLASH.ld"
+    },
+    "flash": {
+        "slot": "FW2",
+        "start_address": "0x08012400",
+        "end_address_exclusive": "0x08020000",
+        "maximum_size": 56320
+    },
+    "bootloader": {
+        "protocol": "STM32_UART_V1",
+        "command": "V",
+        "baudrate": 115200,
+        "chunk_size": 128,
+        "crc": "CRC32"
+    },
+    "firmware": {
+        "file": "Debug/STM32_Application_B.bin",
+        "format": "bin",
+        "sha256": "1C6BB2273CF3F9A5E408BD1DD32F6D8A471F0C6B5162E6FD44C656196ECFF36A"
+    }
+}
